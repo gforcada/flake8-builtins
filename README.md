@@ -80,6 +80,13 @@ to ignore a custom list of builtins::
 flake8 --builtins-ignorelist id,copyright *.py
 ```
 
+`A005` has its own option, `--builtins-allowed-modules` (also a configuration
+option), to allow modules named like a standard library module::
+
+```shell
+flake8 --builtins-allowed-modules logging,socket *.py
+```
+
 ## Requirements
 
 - Python 3.11, 3.12, 3.13, 3.14, 3.15 and pypy3
@@ -100,7 +107,11 @@ A004:
   An import statement is shadowing a Python builtin.
 
 A005:
-  A module is shadowing a Python builtin module (e.g: `logging` or `socket`)
+  A module is shadowing a Python standard library module (e.g: `logging` or `socket`).
+  The names checked are those in
+  [`sys.stdlib_module_names`](https://docs.python.org/3/library/sys.html#sys.stdlib_module_names)
+  for the Python version flake8 runs on.
+  Allow some of them with `--builtins-allowed-modules`.
 
 A006:
   A lambda argument is shadowing a Python builtin.

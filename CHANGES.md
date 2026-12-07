@@ -2,8 +2,7 @@
 
 ## 3.2.1 (unreleased)
 
-
-- Nothing changed yet.
+- document that `A005` checks the names in `sys.stdlib_module_names`, and how to allow some of them @AI-WFox
 
 
 ## 3.2.0 (2026-11-01)
