@@ -161,6 +161,23 @@ def test_lambda_argument_message():
     check_code(source, 'A006')
 
 
+@pytest.mark.parametrize(
+    ('source', 'code'),
+    [
+        ('def forward(*list): ...', 'A002'),
+        ('def forward(**dict): ...', 'A002'),
+        ('async def forward(*set): ...', 'A002'),
+        ('async def forward(**str): ...', 'A002'),
+        ('forward = lambda *list: list[0]', 'A006'),
+        ('forward = lambda **dict: dict', 'A006'),
+        ('def forward(*args, **kwargs): ...', None),
+        ('forward = lambda *values, **options: values', None),
+    ],
+)
+def test_variadic_argument_shadowing(source, code):
+    check_code(source, code)
+
+
 def test_keyword_argument_message():
     source = """
     def bla(dict=3):

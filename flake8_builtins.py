@@ -175,32 +175,23 @@ class BuiltinsChecker:
 
             yield self.error(statement, message=msg, variable=statement.name)
 
-        all_arguments = []
-        all_arguments.extend(statement.args.args)
-        all_arguments.extend(getattr(statement.args, 'kwonlyargs', []))
-        all_arguments.extend(getattr(statement.args, 'posonlyargs', []))
-
-        for arg in all_arguments:
-            if isinstance(arg, ast.arg) and arg.arg in self.names:
-                yield self.error(
-                    arg,
-                    message=self.argument_msg,
-                    variable=arg.arg,
-                )
+        yield from self._check_arguments(statement.args, self.argument_msg)
 
     def check_lambda_definition(self, statement):
-        all_arguments = []
-        all_arguments.extend(statement.args.args)
-        all_arguments.extend(getattr(statement.args, 'kwonlyargs', []))
-        all_arguments.extend(getattr(statement.args, 'posonlyargs', []))
+        yield from self._check_arguments(statement.args, self.lambda_argument_msg)
+
+    def _check_arguments(self, arguments, message):
+        all_arguments = [
+            *arguments.args,
+            *arguments.kwonlyargs,
+            *arguments.posonlyargs,
+            arguments.vararg,
+            arguments.kwarg,
+        ]
 
         for arg in all_arguments:
             if isinstance(arg, ast.arg) and arg.arg in self.names:
-                yield self.error(
-                    arg,
-                    message=self.lambda_argument_msg,
-                    variable=arg.arg,
-                )
+                yield self.error(arg, message=message, variable=arg.arg)
 
     def check_for_loop(self, statement):
         stack = [statement.target]
