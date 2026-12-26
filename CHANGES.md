@@ -2,6 +2,8 @@
 
 ## 3.2.1 (unreleased)
 
+- report builtin shadowing in variadic function and lambda arguments (`A002` and `A006`)
+
 - document that `A005` checks the names in `sys.stdlib_module_names`, and how to allow some of them @AI-WFox
 
 
