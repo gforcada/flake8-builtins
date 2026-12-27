@@ -52,25 +52,19 @@ class BuiltinsChecker:
 
     @classmethod
     def parse_options(cls, options):
-        if options.builtins_ignorelist is not None:
-            cls.ignore_list.update(options.builtins_ignorelist)
-
+        ignore_list = cls.ignore_list.union(options.builtins_ignorelist or ())
         cls.names = {
-            a[0] for a in inspect.getmembers(builtins) if a[0] not in cls.ignore_list
+            a[0] for a in inspect.getmembers(builtins) if a[0] not in ignore_list
         }
         flake8_builtins = getattr(options, 'builtins', None)
         if flake8_builtins:
             cls.names.update(flake8_builtins)
 
-        if options.builtins_allowed_modules is not None:
-            cls.ignored_module_names.update(options.builtins_allowed_modules)
-
         if hasattr(sys, 'stdlib_module_names'):
             # stdlib_module_names is only available in Python 3.10+
-            known_module_names = sys.stdlib_module_names
-            cls.module_names = {
-                m for m in known_module_names if m not in cls.ignored_module_names
-            }
+            cls.module_names = set(sys.stdlib_module_names).difference(
+                cls.ignored_module_names, options.builtins_allowed_modules or ()
+            )
         else:
             cls.module_names = set()
 

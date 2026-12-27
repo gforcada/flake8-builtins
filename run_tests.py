@@ -264,6 +264,7 @@ def test_default_ignored_names():
 def test_custom_ignored_names():
     source = 'copyright = 4'
     check_code(source, ignore_list=('copyright',))
+    check_code(source, expected_codes='A001')
 
 
 def test_flake8_builtins():
@@ -541,6 +542,7 @@ def test_module_name_ignore_module():
         filename='./temp/logging.py',
         builtins_allowed_modules=['logging'],
     )
+    check_code(source, expected_codes='A005', filename='./temp/logging.py')
 
 
 def test_module_name_not_builtin():
