@@ -352,6 +352,15 @@ def test_with_statement_unpack_star():
     check_code(source, 'A001')
 
 
+@pytest.mark.parametrize('target', ['obj.list', 'items[id]', '(first, second)'])
+def test_with_statement_starred_non_name(target):
+    check_code(f'with manager() as (item, *{target}): ...')
+
+
+def test_with_statement_nested_unpack():
+    check_code('with manager() as (key, [id, *list]): ...', ['A001', 'A001'])
+
+
 def test_exception_py3():
     source = """
     try:
