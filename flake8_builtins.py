@@ -212,22 +212,17 @@ class BuiltinsChecker:
 
     def check_with(self, statement):
         for item in statement.items:
-            var = item.optional_vars
-            if isinstance(var, (ast.Tuple, ast.List)):
-                for element in var.elts:
-                    if isinstance(element, ast.Name) and element.id in self.names:
-                        yield self.error(statement, variable=element.id)
-                    elif (
-                        isinstance(element, ast.Starred)
-                        and element.value.id in self.names
-                    ):
-                        yield self.error(
-                            element,
-                            variable=element.value.id,
-                        )
-
-            elif isinstance(var, ast.Name) and var.id in self.names:
-                yield self.error(statement, variable=var.id)
+            stack = [item.optional_vars]
+            while stack:
+                target = stack.pop()
+                location = statement
+                if isinstance(target, ast.Starred):
+                    location = target
+                    target = target.value
+                if isinstance(target, (ast.Tuple, ast.List)):
+                    stack.extend(reversed(target.elts))
+                elif isinstance(target, ast.Name) and target.id in self.names:
+                    yield self.error(location, variable=target.id)
 
     def check_exception(self, statement):
         exception_name = statement.name
